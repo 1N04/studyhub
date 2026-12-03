@@ -3,6 +3,18 @@ from pathlib import Path
 
 from decouple import Csv, config
 
+import os
+
+ALLOWED_HOSTS = []
+
+# Автоматически добавляем домен, назначенный Render
+render_hostname = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+if render_hostname:
+    ALLOWED_HOSTS.append(render_hostname)
+
+# Если есть пользовательский домен, можно добавить его вручную
+# ALLOWED_HOSTS.append('your-custom-domain.com')
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = config('SECRET_KEY', default='django-insecure-dev-only-key-change-me')
