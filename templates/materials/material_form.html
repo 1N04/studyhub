@@ -5,17 +5,39 @@
 
 <form method="post" enctype="multipart/form-data" class="card form-card" novalidate>
     {% csrf_token %}
+    
     {% if form.non_field_errors %}
         <div class="form-errors">{{ form.non_field_errors }}</div>
     {% endif %}
 
     {% for field in form %}
-        <div class="form-row">
-            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-            {{ field }}
-            {% if field.help_text %}<small class="help">{{ field.help_text|safe }}</small>{% endif %}
-            {% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}
-        </div>
+        {% if field.name == 'tags' %}
+            <div class="form-row">
+                <label>{{ field.label }}</label>
+                <div class="checkbox-group">
+                    {% for checkbox in field %}
+                        <label class="checkbox-item" for="{{ checkbox.id_for_label }}">
+                            {{ checkbox.tag }}
+                            <span>{{ checkbox.choice_label }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {% if field.errors %}
+                    <div class="field-error">{{ field.errors|striptags }}</div>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="form-row">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <small class="help">{{ field.help_text|safe }}</small>
+                {% endif %}
+                {% if field.errors %}
+                    <div class="field-error">{{ field.errors|striptags }}</div>
+                {% endif %}
+            </div>
+        {% endif %}
     {% endfor %}
 
     <p class="hint">
