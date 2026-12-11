@@ -1,10 +1,100 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
-<body>
-$END$
-</body>
-</html>
+{% extends 'base.html' %}
+{% block title %}Личный кабинет — StudyHub{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3">Личный кабинет</h1>
+    <span class="badge bg-primary fs-6">{{ user.get_role_display }}</span>
+</div>
+
+<div class="row g-4">
+    <!-- ЛЕВАЯ КОЛОНКА: ПРОФИЛЬ -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-person"></i> Профиль</h5>
+                <p class="mb-1"><strong>Логин:</strong> {{ user.username }}</p>
+                <p class="mb-1"><strong>E-mail:</strong> {{ user.email }}</p>
+                <p class="mb-1"><strong>Группа:</strong> {{ user.group_name|default:"—" }}</p>
+                <p class="mb-0"><strong>Роль:</strong> {{ user.get_role_display }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ПРАВАЯ КОЛОНКА: КОНТЕНТ -->
+    <div class="col-lg-8">
+        <!-- БЛОК 1: МОИ МАТЕРИАЛЫ -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-folder2-open"></i> Мои материалы ({{ my_materials|length }})</h5>
+                {% if my_materials %}
+                    <div class="list-group">
+                        {% for m in my_materials %}
+                            <a href="{{ m.get_absolute_url }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                <span>
+                                    {{ m.title }}
+                                    <small class="text-muted d-block">{{ m.category.name }}</small>
+                                </span>
+                                {% if m.is_published %}
+                                    <span class="badge bg-success">Опубликован</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">На модерации</span>
+                                {% endif %}
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">Вы ещё не загружали материалы.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- БЛОК 2: ОЧЕРЕДЬ МОДЕРАЦИИ (ТОЛЬКО ДЛЯ ПРЕПОДАВАТЕЛЕЙ) -->
+        {% if user.is_teacher %}
+<div class="card shadow-sm mb-4 border-warning">
+    <div class="card-body">
+        <h5 class="card-title text-warning"><i class="bi bi-shield-check"></i> На модерации ({{ moderation_queue|length }})</h5>
+        {% if moderation_queue %}
+            <div class="list-group">
+                {% for m in moderation_queue %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="{{ m.get_absolute_url }}">{{ m.title }}</a>
+
+                        <!-- ФОРМА ДОЛЖНА БЫТЬ ЗДЕСЬ, ВНУТРИ ЦИКЛА -->
+                        <form method="post" action="{% url 'materials:approve' m.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-success">
+                                <i class="bi bi-check-circle"></i> Опубликовать
+                            </button>
+                        </form>
+
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted mb-0">Очередь пуста.</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+        <!-- БЛОК 3: НЕДАВНИЕ СКАЧИВАНИЯ -->
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-clock-history"></i> Недавние скачивания</h5>
+                {% if my_downloads %}
+                    <ul class="list-unstyled mb-0">
+                        {% for d in my_downloads %}
+                            <li class="mb-1">
+                                <a href="{{ d.material.get_absolute_url }}">{{ d.material.title }}</a>
+                                <small class="text-muted">— {{ d.downloaded_at|date:"d.m.Y H:i" }}</small>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">Пока пусто.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

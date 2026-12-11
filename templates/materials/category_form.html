@@ -1,18 +1,58 @@
 {% extends 'base.html' %}
-{% block title %}Категория — StudyHub{% endblock %}
+{% block title %}{% if object %}Редактирование{% else %}Новая{% endif %} категория — StudyHub{% endblock %}
 {% block content %}
-<h1>{% if object %}Редактирование категории{% else %}Новая категория{% endif %}</h1>
 
-<form method="post" class="card form-card" novalidate>
-    {% csrf_token %}
-    {% for field in form %}
-        <div class="form-row">
-            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-            {{ field }}
-            {% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+
+        <div class="d-flex align-items-center mb-4">
+            <a href="{% url 'materials:list' %}" class="btn btn-sm btn-outline-secondary me-3">
+                <i class="bi bi-arrow-left"></i> Назад
+            </a>
+            <h1 class="h3 mb-0">
+                {% if object %}Редактирование категории{% else %}Создание категории{% endif %}
+            </h1>
         </div>
-    {% endfor %}
-    <button type="submit" class="button primary">Сохранить</button>
-    <a class="button ghost" href="{% url 'materials:list' %}">Отмена</a>
-</form>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    {% for field in form %}
+                        <div class="mb-4">
+                            <label for="{{ field.id_for_label }}" class="form-label fw-bold">
+                                {{ field.label }}
+                                {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                            </label>
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <div class="form-text text-muted small">{{ field.help_text|safe }}</div>
+                            {% endif %}
+
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-lg"></i> Сохранить
+                        </button>
+                        <a href="{% url 'materials:list' %}" class="btn btn-outline-secondary px-4">
+                            Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
 {% endblock %}

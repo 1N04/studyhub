@@ -7,12 +7,30 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
 from django.db.models import F, ProtectedError, Q
 from django.http import FileResponse
-from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import generic
 
 from .forms import CategoryForm, MaterialForm
 from .models import Category, DownloadLog, Material
+
+from django.contrib.auth.mixins import UserPassesTestMixin
+from django.views import View
+from django.shortcuts import get_object_or_404, redirect
+
+class MaterialApproveView(LoginRequiredMixin, UserPassesTestMixin, View):
+    """Преподаватель публикует материал, снятый с публикации."""
+    raise_exception = True
+
+    def test_func(self):
+        # Проверяем, что пользователь — преподаватель
+        return getattr(self.request.user, 'is_teacher', False)
+
+    def post(self, request, pk):
+        material = get_object_or_404(Material, pk=pk)
+        material.is_published = True
+        material.save(update_fields=['is_published'])
+        messages.success(request, f'Материал «{material.title}» успешно опубликован.')
+        return redirect('accounts:profile')
 
 
 class TeacherRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
@@ -48,12 +66,17 @@ class MaterialListView(LoginRequiredMixin, generic.ListView):
         user = self.request.user
         queryset = Material.objects.select_related('category', 'author').prefetch_related('tags')
 
-        if not getattr(user, 'is_teacher', False):
-            # Студент видит только публичные материалы и собственные.
+        # 1. ФИЛЬТРАЦИЯ ПО РОЛЯМ
+        if getattr(user, 'is_teacher', False):
+            # Преподаватели видят всё
+            pass
+        else:
+            # Студенты видят только опубликованные ИЛИ свои собственные
             queryset = queryset.filter(
-                Q(visibility=Material.Visibility.PUBLIC) | Q(author=user)
-            ).filter(Q(is_published=True) | Q(author=user))
+                Q(is_published=True) | Q(author=user)
+            )
 
+        # 2. ПОИСК
         search = self.request.GET.get('q', '').strip()
         if search:
             queryset = queryset.filter(
@@ -62,6 +85,7 @@ class MaterialListView(LoginRequiredMixin, generic.ListView):
                 | Q(tags__name__icontains=search)
             ).distinct()
 
+        # 3. ФИЛЬТР ПО КАТЕГОРИИ
         category_slug = self.request.GET.get('category', '').strip()
         if category_slug:
             queryset = queryset.filter(category__slug=category_slug)

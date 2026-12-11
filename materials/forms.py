@@ -11,8 +11,12 @@ class MaterialForm(forms.ModelForm):
         model = Material
         fields = ('title', 'description', 'category', 'file', 'visibility', 'tags')
         widgets = {
-            'description': forms.Textarea(attrs={'rows': 5}),
+            'description': forms.Textarea(attrs={'rows': 4, 'class': 'form-control'}),
             'tags': forms.CheckboxSelectMultiple(),
+            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Например: Конспект лекций по математике'}),
+            'category': forms.Select(attrs={'class': 'form-select'}),
+            'file': forms.FileInput(attrs={'class': 'form-control'}),
+            'visibility': forms.Select(attrs={'class': 'form-select'}),
         }
 
     def clean_title(self) -> str:
@@ -44,7 +48,10 @@ class CategoryForm(forms.ModelForm):
     class Meta:
         model = Category
         fields = ('name', 'description')
-        widgets = {'description': forms.Textarea(attrs={'rows': 3})}
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
+            'description': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
+        }
 
     def clean_name(self) -> str:
         """Проверяет длину названия категории."""

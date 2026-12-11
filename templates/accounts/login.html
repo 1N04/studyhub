@@ -1,24 +1,47 @@
 {% extends 'base.html' %}
 {% block title %}Вход — StudyHub{% endblock %}
 {% block content %}
-<h1>Вход в систему</h1>
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow border-0">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <i class="bi bi-person-circle text-primary" style="font-size: 3rem;"></i>
+                    <h2 class="h4 mt-2 fw-bold">Вход в систему</h2>
+                    <p class="text-muted small">Введите свои данные для доступа к платформе</p>
+                </div>
 
-<form method="post" class="card form-card" novalidate>
-    {% csrf_token %}
-    {% if form.non_field_errors %}
-        <div class="form-errors">{{ form.non_field_errors }}</div>
-    {% endif %}
+                <form method="post" novalidate>
+                    {% csrf_token %}
 
-    {% for field in form %}
-        <div class="form-row">
-            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-            {{ field }}
-            {% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 small">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                            Неверный логин или пароль.
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label small fw-bold text-muted">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 mt-3 fw-bold">
+                        Войти
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top">
+                    <span class="text-muted small">Нет аккаунта?</span>
+                    <a href="{% url 'accounts:register' %}" class="text-decoration-none small fw-bold">Зарегистрироваться</a>
+                </div>
+            </div>
         </div>
-    {% endfor %}
-
-    <button type="submit" class="button primary">Войти</button>
-</form>
-
-<p class="hint">Нет аккаунта? <a href="{% url 'accounts:register' %}">Зарегистрироваться</a></p>
+    </div>
+</div>
 {% endblock %}

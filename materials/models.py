@@ -88,7 +88,7 @@ class Material(models.Model):
     )
     is_published = models.BooleanField(
         'Опубликован',
-        default=True,
+        default=False,
         help_text='Снимается преподавателем при модерации.',
     )
     downloads_count = models.PositiveIntegerField(

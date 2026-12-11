@@ -15,4 +15,5 @@ urlpatterns = [
     path('categories/add/', views.CategoryCreateView.as_view(), name='category_create'),
     path('categories/<int:pk>/edit/', views.CategoryUpdateView.as_view(), name='category_update'),
     path('categories/<int:pk>/delete/', views.CategoryDeleteView.as_view(), name='category_delete'),
+    path('materials/<int:pk>/approve/', views.MaterialApproveView.as_view(), name='approve'),
 ]

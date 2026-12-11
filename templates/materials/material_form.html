@@ -1,50 +1,85 @@
 {% extends 'base.html' %}
 {% block title %}Загрузка материала — StudyHub{% endblock %}
 {% block content %}
-<h1>{% if object %}Редактирование материала{% else %}Загрузка материала{% endif %}</h1>
 
-<form method="post" enctype="multipart/form-data" class="card form-card" novalidate>
-    {% csrf_token %}
-    
-    {% if form.non_field_errors %}
-        <div class="form-errors">{{ form.non_field_errors }}</div>
-    {% endif %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
 
-    {% for field in form %}
-        {% if field.name == 'tags' %}
-            <div class="form-row">
-                <label>{{ field.label }}</label>
-                <div class="checkbox-group">
-                    {% for checkbox in field %}
-                        <label class="checkbox-item" for="{{ checkbox.id_for_label }}">
-                            {{ checkbox.tag }}
-                            <span>{{ checkbox.choice_label }}</span>
-                        </label>
+        <div class="d-flex align-items-center mb-4">
+            <a href="{% url 'materials:list' %}" class="btn btn-sm btn-outline-secondary me-3">
+                <i class="bi bi-arrow-left"></i> Назад
+            </a>
+            <h1 class="h3 mb-0">
+                {% if object %}Редактирование материала{% else %}Загрузка материала{% endif %}
+            </h1>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                        {% if field.name == 'tags' %}
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">{{ field.label }}</label>
+                                <div class="checkbox-group p-3 border rounded bg-light">
+                                    {% for checkbox in field %}
+                                        <label class="checkbox-item bg-white shadow-sm" for="{{ checkbox.id_for_label }}">
+                                            {{ checkbox.tag }}
+                                            <span>{{ checkbox.choice_label }}</span>
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                                {% if field.errors %}
+                                    <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <div class="mb-3">
+                                <label for="{{ field.id_for_label }}" class="form-label fw-bold">
+                                    {{ field.label }}
+                                    {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ field }}
+
+                                {% if field.help_text %}
+                                    <div class="form-text text-muted small">{{ field.help_text|safe }}</div>
+                                {% endif %}
+
+                                {% if field.errors %}
+                                    <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
                     {% endfor %}
-                </div>
-                {% if field.errors %}
-                    <div class="field-error">{{ field.errors|striptags }}</div>
-                {% endif %}
-            </div>
-        {% else %}
-            <div class="form-row">
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% if field.help_text %}
-                    <small class="help">{{ field.help_text|safe }}</small>
-                {% endif %}
-                {% if field.errors %}
-                    <div class="field-error">{{ field.errors|striptags }}</div>
-                {% endif %}
-            </div>
-        {% endif %}
-    {% endfor %}
 
-    <p class="hint">
-        Допустимые форматы: PDF, DOCX, PPTX, XLSX, ZIP, TXT. Максимальный размер — 10 МБ.
-    </p>
+                    <div class="alert alert-info d-flex align-items-center mt-4 mb-4">
+                        <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+                        <div>
+                            Допустимые форматы файлов: <strong>PDF, DOCX, PPTX, XLSX, ZIP, TXT</strong>.<br>
+                            Максимальный размер — <strong>10 МБ</strong>.
+                        </div>
+                    </div>
 
-    <button type="submit" class="button primary">Сохранить</button>
-    <a class="button ghost" href="{% url 'materials:list' %}">Отмена</a>
-</form>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-lg"></i> Сохранить
+                        </button>
+                        <a href="{% url 'materials:list' %}" class="btn btn-outline-secondary px-4">
+                            Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
 {% endblock %}

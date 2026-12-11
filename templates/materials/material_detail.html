@@ -1,39 +1,74 @@
 {% extends 'base.html' %}
 {% block title %}{{ material.title }} — StudyHub{% endblock %}
 {% block content %}
-<article class="card detail">
-    <span class="badge">{{ material.category.name }}</span>
-    <h1>{{ material.title }}</h1>
-    <p class="meta">
-        Автор: {{ material.author.username }} ·
-        Загружен: {{ material.uploaded_at|date:'d.m.Y H:i' }} ·
-        Обновлён: {{ material.updated_at|date:'d.m.Y H:i' }}
-    </p>
-    <p class="meta">
-        Видимость: {{ material.get_visibility_display }} ·
-        Скачиваний: {{ material.downloads_count }}
-    </p>
 
-    {% if material.description %}
-        <p>{{ material.description|linebreaks }}</p>
-    {% endif %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
 
-    {% if material.tags.all %}
-        <p class="tags">
-            {% for tag in material.tags.all %}<span class="tag">#{{ tag.name }}</span>{% endfor %}
-        </p>
-    {% endif %}
+        <!-- Хлебные крошки / Кнопка назад -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'materials:list' %}">Материалы</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'materials:list' %}?category={{ material.category.slug }}">{{ material.category.name }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ material.title|truncatechars:30 }}</li>
+            </ol>
+        </nav>
 
-    <div class="actions">
-        <a class="button primary" href="{% url 'materials:download' material.pk %}">Скачать файл</a>
-        {% if material|length is not None %}{% endif %}
-        {% if user.is_authenticated %}
-            {% if material.author_id == user.id or user.is_teacher %}
-                <a class="button" href="{% url 'materials:update' material.pk %}">Редактировать</a>
-                <a class="button danger" href="{% url 'materials:delete' material.pk %}">Удалить</a>
-            {% endif %}
-        {% endif %}
-        <a class="button ghost" href="{% url 'materials:list' %}">К списку</a>
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4 p-md-5">
+
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="badge bg-primary fs-6">{{ material.category.name }}</span>
+                    <small class="text-muted">
+                        <i class="bi bi-eye"></i> Видимость: {{ material.get_visibility_display }}
+                    </small>
+                </div>
+
+                <h1 class="h2 fw-bold mb-3">{{ material.title }}</h1>
+
+                <div class="d-flex flex-wrap gap-4 text-muted small mb-4 pb-3 border-bottom">
+                    <div><i class="bi bi-person-circle"></i> Автор: <strong>{{ material.author.username }}</strong></div>
+                    <div><i class="bi bi-calendar3"></i> Загружен: {{ material.uploaded_at|date:"d.m.Y H:i" }}</div>
+                    <div><i class="bi bi-download"></i> Скачиваний: <strong>{{ material.downloads_count }}</strong></div>
+                </div>
+
+                {% if material.description %}
+                    <div class="mb-4 fs-5 text-secondary">
+                        {{ material.description|linebreaks }}
+                    </div>
+                {% else %}
+                    <p class="text-muted fst-italic mb-4">Описание не добавлено.</p>
+                {% endif %}
+
+                {% if material.tags.all %}
+                    <div class="mb-4">
+                        {% for tag in material.tags.all %}
+                            <span class="badge bg-light text-dark border me-1">#{{ tag.name }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- Блок с кнопками действий -->
+                <div class="d-flex flex-wrap gap-2 mt-5">
+                    <a class="btn btn-success btn-lg px-4" href="{% url 'materials:download' material.pk %}">
+                        <i class="bi bi-download"></i> Скачать файл
+                    </a>
+
+                    {% if user.is_authenticated %}
+                        {% if material.author_id == user.id or user.is_teacher %}
+                            <a class="btn btn-outline-secondary" href="{% url 'materials:update' material.pk %}">
+                                <i class="bi bi-pencil"></i> Редактировать
+                            </a>
+                            <a class="btn btn-outline-danger" href="{% url 'materials:delete' material.pk %}">
+                                <i class="bi bi-trash"></i> Удалить
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+
     </div>
-</article>
+</div>
 {% endblock %}

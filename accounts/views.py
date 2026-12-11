@@ -8,6 +8,12 @@ from django.urls import reverse_lazy
 from django.views import generic
 from django.views.decorators.http import require_POST
 
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views import generic
+from materials.models import Material, DownloadLog
+
+from django.contrib.auth.forms import AuthenticationForm
+
 from .forms import RegisterForm
 
 
@@ -57,3 +63,52 @@ def logout_view(request):
     auth_logout(request)
     messages.info(request, 'Вы вышли из системы.')
     return redirect('materials:list')
+
+
+class ProfileView(LoginRequiredMixin, generic.TemplateView):
+    """Личный кабинет студента или преподавателя."""
+
+    moderation_queue = Material.objects.filter(is_published=False)
+    template_name = 'accounts/profile.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+
+        # Мои материалы
+        context['my_materials'] = Material.objects.filter(
+            author=user
+        ).select_related('category').order_by('-uploaded_at')
+
+        # История моих скачиваний
+        context['my_downloads'] = DownloadLog.objects.filter(
+            user=user
+        ).select_related('material').order_by('-downloaded_at')[:20]
+
+        # Если преподаватель — материалы на модерации (снятые с публикации)
+        if getattr(user, 'is_teacher', False):
+            context['moderation_queue'] = Material.objects.filter(
+                is_published=False
+            ).select_related('category', 'author')
+
+        return context
+
+
+
+class StyledAuthenticationForm(AuthenticationForm):
+    """Кастомная форма входа с классами Bootstrap."""
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-control'
+            field.widget.attrs['placeholder'] = field.label
+
+class LoginView(auth_views.LoginView):
+    """Страница входа в систему."""
+    template_name = 'accounts/login.html'
+    authentication_form = StyledAuthenticationForm
+    redirect_authenticated_user = True
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Вы успешно вошли в систему.')
+        return super().form_valid(form)
